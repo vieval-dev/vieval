@@ -11,6 +11,8 @@ The API contract is in [API.md](./API.md) and `src/shared/contract.ts`.
 
 ## Install
 
+Use Node.js 22.22+ on the 22.x line, 24.x, or 26 and later.
+
 ```sh
 pnpm add -D @vieval/ui
 ```
@@ -56,7 +58,7 @@ vieval viewer reports-a reports-b --evidence-root /data/episodes --stale-after 3
 vieval report export .vieval/reports --output report-site
 ```
 
-Export requires Node.js 22.22 or later and a new output directory. Serve that directory over HTTP and share the URL of
+Export requires a new output directory. Serve that directory over HTTP and share the URL of
 a run, case, or comparison. Repeat `--run <runKey>` to select runs. Attachments are included by default. Add
 `--include-evidence` to publish linked external evidence and `--evidence-root <dir>` to allow an additional directory.
 

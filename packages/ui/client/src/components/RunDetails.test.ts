@@ -38,13 +38,13 @@ describe('runDetails', () => {
 
   /**
    * @example
-   * expect(screen.getByRole('button', { name: '详情' })).toBeVisible()
+   * expect(screen.getByRole('button', { name: '运行详情' })).toBeVisible()
    */
   it('names the identifiers in the viewer\'s language', async () => {
     i18n.global.locale.value = 'zh-Hans'
     const screen = await render(RunDetails, { props: { reportPath: null, reportRoot: '/data/.vieval/reports', runId: 'run-3' } })
 
-    await screen.getByRole('button', { name: '详情' }).click()
+    await screen.getByRole('button', { name: '运行详情' }).click()
 
     await expect.element(screen.getByText('报告根目录')).toBeVisible()
     expect(screen.getByRole('button', { name: '复制' }).elements()).toHaveLength(2)

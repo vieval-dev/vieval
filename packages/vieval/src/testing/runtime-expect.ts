@@ -1,4 +1,5 @@
 import type { ExpectStatic, MatchersObject, MatcherState, Tester } from '@vitest/expect'
+import type { ExpectStatic as VitestExpect } from 'vitest'
 
 import {
   addCustomEqualityTesters,
@@ -14,8 +15,10 @@ import {
   setState,
 } from '@vitest/expect'
 
+// The standalone package omits the helpers Vitest adds to its bundled expect.
+type RuntimeExpect = ExpectStatic & Pick<VitestExpect, 'addEqualityTesters' | 'assert' | 'unreachable'>
+
 let isPluginInstalled = false
-let runtimeExpectInstance: ExpectStatic | undefined
 
 /**
  * Returns process-local runtime `expect` instance used by Vieval.
@@ -30,12 +33,14 @@ let runtimeExpectInstance: ExpectStatic | undefined
  * Returns:
  * - memoized runtime `expect` instance
  */
-export function getRuntimeExpect(): ExpectStatic {
-  if (runtimeExpectInstance != null) {
-    return runtimeExpectInstance
-  }
+export function getRuntimeExpect(): RuntimeExpect {
+  // Vitest 5 bundles its own Chai plugins. Reinstalling them inside a worker
+  // overwrites its promise matchers and loses the rejection in rejects.toThrow.
+  const installed = (globalThis as typeof globalThis & { [GLOBAL_EXPECT]?: RuntimeExpect })[GLOBAL_EXPECT]
+  if (installed)
+    return installed
 
-  runtimeExpectInstance = createRuntimeExpect()
+  const runtimeExpectInstance = createRuntimeExpect()
   Object.defineProperty(globalThis, GLOBAL_EXPECT, {
     configurable: true,
     value: runtimeExpectInstance,
@@ -59,14 +64,14 @@ export function getRuntimeExpect(): ExpectStatic {
  * Returns:
  * - standalone expect instance with core matcher APIs and `extend`
  */
-function createRuntimeExpect(): ExpectStatic {
+function createRuntimeExpect(): RuntimeExpect {
   ensureRuntimeExpectPluginsInstalled()
 
   const runtimeExpect = ((value: unknown, message?: string) => {
     const currentState = getState(runtimeExpect)
     setState({ assertionCalls: currentState.assertionCalls + 1 }, runtimeExpect)
     return chai.expect(value, message)
-  }) as unknown as ExpectStatic
+  }) as RuntimeExpect
 
   Object.assign(runtimeExpect, chai.expect)
   Object.assign(runtimeExpect, (globalThis as Record<PropertyKey, unknown>)[ASYMMETRIC_MATCHERS_OBJECT] as object)

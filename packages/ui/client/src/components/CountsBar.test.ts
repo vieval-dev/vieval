@@ -73,7 +73,7 @@ describe('countsBar', () => {
 
   /**
    * @example
-   * expect(screen.getByTestId('counts-tooltip')).toHaveTextContent('517.9K passed')
+   * expect(screen.getByTestId('counts-tooltip')).toMatchTextContent('517.9K passed')
    */
   it('shows the counts in a tooltip where the bar sits in a row', async () => {
     const screen = await render(inBox(120, 'tooltip'))
@@ -82,8 +82,8 @@ describe('countsBar', () => {
     await screen.getByTestId('counts-bar-tooltip').hover()
 
     const tooltip = screen.getByTestId('counts-tooltip')
-    await expect.element(tooltip).toHaveTextContent('517.9K passed')
-    await expect.element(tooltip).toHaveTextContent('482.1K failed')
-    await expect.element(tooltip).toHaveTextContent('/ 1M')
+    await expect.element(tooltip).toMatchTextContent('517.9K passed')
+    await expect.element(tooltip).toMatchTextContent('482.1K failed')
+    await expect.element(tooltip).toMatchTextContent('/ 1M')
   })
 })

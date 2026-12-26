@@ -1,21 +1,16 @@
 catalogMode: prefer
 minimumReleaseAge: 0
-shellEmulator: true
+minimumReleaseAgeExcludePrune: true
 trustPolicy: no-downgrade
-# NOTICE:
-# `@nolebase/*@2.21.0` was published without a provenance attestation while `2.18.2` had one,
-# so `trustPolicy: no-downgrade` rejects it as a possible takeover (ERR_PNPM_TRUST_DOWNGRADE).
-# The maintainer confirmed the release; it was published outside the provenance-enabled release CI.
-# Removal condition: a `@nolebase/*` release with provenance is published and the catalog points to it.
-trustPolicyExclude:
-  - '@nolebase/ui@2.21.0'
-  - '@nolebase/vitepress-plugin-git-changelog@2.21.0'
+shellEmulator: true
+
 packages:
   - docs
   - packages/**
   - evals/**
   - examples/**
   - '!**/dist/**'
+
 overrides:
   array-flatten: npm:@nolyfill/array-flatten@^1.0.44
   axios: npm:feaxios@^0.0.23
@@ -26,97 +21,102 @@ overrides:
   safer-buffer: npm:@nolyfill/safer-buffer@^1.0.44
   side-channel: npm:@nolyfill/side-channel@^1.0.44
   string.prototype.matchall: npm:@nolyfill/string.prototype.matchall@^1.0.44
-catalog:
-  '@antfu/eslint-config': ^9.1.0
-  '@arethetypeswrong/core': ^0.18.4
-  '@fontsource-variable/noto-sans': ^5.3.0
-  '@fontsource-variable/quicksand': ^5.3.0
-  '@fontsource/maple-mono': ^5.3.0
-  '@henrygd/queue': ^1.2.0
-  '@iconify-json/mingcute': ^1.2.8
-  '@iconify-json/simple-icons': ^1.2.100
-  '@moeru/eslint-config': 0.1.0-beta.15
-  '@moeru/eventa': ^1.0.2
-  '@moeru/std': 0.1.0-beta.17
-  '@napi-rs/image': ^1.15.0
-  '@nolebase/vitepress-plugin-git-changelog': ^2.21.0
-  '@opentelemetry/api': ^1.9.1
-  '@pinia/colada': ^1.4.8
-  '@proj-airi/unocss-preset-chromatic': ^1.1.5
-  '@shikijs/transformers': ^4.4.3
-  '@tanstack/vue-virtual': ^3.13.41
-  '@types/d3': ^7.4.3
-  '@types/node': ^26.1.0
-  '@unhead/vue': ^3.4.2
-  '@unlazy/vue': ^2.0.1
-  '@unocss/eslint-plugin': ^66.7.4
-  '@unocss/reset': ^66.7.4
-  '@vitejs/plugin-vue': ^6.0.10
-  '@voidzero-dev/vitepress-theme': ^5.0.7
-  '@vue/tsconfig': ^0.9.1
-  '@vueuse/core': ^15.0.0
-  '@xsai-ext/providers': 0.5.0-beta.6
-  '@xsai/generate-text': 0.5.0-beta.6
-  '@xsai/providers': ^0.1.0-beta.5
-  animejs: ^4.5.0
-  anser: ^2.3.5
-  bumpp: ^11.1.0
-  c12: ^4.0.0-beta.5
-  d3: ^7.9.0
-  date-fns: ^4.4.0
-  es-toolkit: 1.43.0
-  eslint: ^10.6.0
-  eslint-plugin-oxlint: ^1.72.0
-  fast-string-width: ^3.0.2
-  h3: ^2.0.2
-  meow: ^14.1.0
-  nano-staged: ^1.0.2
-  nitro: 3.0.261103-rc
-  oxc-minify: ^0.138.0
-  oxlint: ^1.72.0
-  pinia: ^4.0.3
-  playwright: ^1.64.0
-  publint: ^0.3.21
-  reka-ui: ^2.11.0
-  rollup: ^4.62.2
-  simple-git-hooks: ^2.13.1
-  smol-toml: ^1.9.1
-  srvx: ^1.0.5
-  taze: ^19.14.1
-  thumbhash: ^0.1.1
-  tinyexec: ^1.2.4
-  tinyglobby: ^0.2.17
-  tinyrainbow: ^3.1.0
-  tsdown: ^0.22.3
-  tsx: ^4.23.0
-  turbo: ^2.10.3
-  typescript: ^6.0.3
-  unocss: ^66.7.4
-  unplugin-raw: ^0.7.0
-  unplugin-unused: ^0.5.7
-  valibot: ^1.5.0
-  vaul-vue: ^0.4.1
-  vite: ^8.3.4
-  vite-plugin-inspect: ^11.4.1
-  vitepress: 2.0.0-alpha.20
-  vitest-browser-vue: ^3.1.0
-  vue: ^3.5.43
-  vue-i18n: ^11.4.9
-  vue-tsc: ^3.3.13
-  xsai: ^0.5.0-beta.6
-  yaml: ^2.9.1
-catalogs:
-  vitest:
-    '@vitest/browser-playwright': ^4.1.11
-    '@vitest/coverage-v8': ^4.1.11
-    '@vitest/expect': ^4.1.11
-    vitest: ^4.1.11
-ignoredBuiltDependencies:
-  - simple-git-hooks # [workaround] postinstall script bundled in simple-git-hooks fails to execute with `enableGlobalVirtualStore: true`. Using local postinstall script to run `npx simple-git-hooks` instead.
-onlyBuiltDependencies:
-  - esbuild
-  - vue-demi
+
 allowBuilds:
   esbuild: true
   simple-git-hooks: true
   vue-demi: true
+
+ignoredBuiltDependencies:
+  - simple-git-hooks # [workaround] postinstall script bundled in simple-git-hooks fails to execute with `enableGlobalVirtualStore: true`. Using local postinstall script to run `npx simple-git-hooks` instead.
+
+onlyBuiltDependencies:
+  - esbuild
+  - vue-demi
+
+catalog:
+  '@antfu/eslint-config': ^9.5.1
+  '@arethetypeswrong/core': ^0.18.5
+  '@fontsource-variable/noto-sans': ^6.0.0
+  '@fontsource-variable/quicksand': ^6.0.0
+  '@fontsource/maple-mono': ^6.0.0
+  '@henrygd/queue': ^1.2.1
+  '@iconify-json/mingcute': ^1.2.10
+  '@iconify-json/simple-icons': ^1.2.107
+  '@moeru/eslint-config': 0.1.0-beta.20
+  '@moeru/eventa': ^1.0.4
+  '@moeru/std': 0.1.0-beta.21
+  '@napi-rs/image': ^1.16.1
+  '@nolebase/vitepress-plugin-git-changelog': ^2.21.1
+  '@opentelemetry/api': ^1.10.0
+  '@pinia/colada': ^2.0.4
+  '@proj-airi/unocss-preset-chromatic': ^2.0.1
+  '@shikijs/transformers': ^4.8.2
+  '@tanstack/vue-virtual': ^3.14.4
+  '@types/d3': ^7.4.3
+  '@types/node': ^26.6.12
+  '@unhead/vue': ^3.5.5
+  '@unlazy/vue': ^3.1.0
+  '@unocss/eslint-plugin': ^66.15.0
+  '@unocss/reset': ^66.15.0
+  '@vitejs/plugin-vue': ^6.1.2
+  '@voidzero-dev/vitepress-theme': ^5.1.1
+  '@vue/tsconfig': ^0.9.1
+  '@vueuse/core': ^15.1.0
+  '@xsai-ext/providers': 0.5.1
+  '@xsai/generate-text': 0.5.1
+  '@xsai/providers': ^0.1.0-beta.5
+  animejs: ^5.1.0
+  anser: ^2.4.0
+  bumpp: ^12.3.0
+  c12: ^4.0.0-rc.5
+  d3: ^7.9.2
+  date-fns: ^4.4.0
+  es-toolkit: 1.54.0
+  eslint: ^10.17.0
+  eslint-plugin-oxlint: ^1.99.0
+  fast-string-width: ^3.0.2
+  h3: ^2.1.2
+  meow: ^14.1.0
+  nano-staged: ^1.0.2
+  nitro: 3.0.26122300
+  oxc-minify: ^0.164.0
+  oxlint: ^1.99.0
+  pinia: ^4.1.1
+  playwright: ^1.66.1
+  publint: ^0.3.25
+  reka-ui: ^2.13.0
+  rollup: ^5.2.1
+  simple-git-hooks: ^2.14.0
+  smol-toml: ^1.9.1
+  srvx: ^1.0.11
+  taze: ^21.4.0
+  thumbhash: ^0.1.1
+  tinyexec: ^1.6.0
+  tinyglobby: ^0.2.17
+  tinyrainbow: ^3.2.1
+  tsdown: ^0.23.12
+  tsx: ^4.23.16
+  turbo: ^2.11.17
+  typescript: ^6.0.3
+  unocss: ^66.15.0
+  unplugin-raw: ^0.8.1
+  unplugin-unused: ^0.6.0
+  valibot: ^1.6.0
+  vaul-vue: ^0.4.1
+  vite: ^8.4.6
+  vite-plugin-inspect: ^12.1.0
+  vitepress: 2.0.0-alpha.21
+  vitest-browser-vue: ^3.1.0
+  vue: ^3.5.48
+  vue-i18n: ^11.6.0
+  vue-tsc: ^3.4.4
+  xsai: ^0.5.1
+  yaml: ^2.9.1
+
+catalogs:
+  vitest:
+    '@vitest/browser-playwright': ^5.1.2
+    '@vitest/coverage-v8': ^5.1.2
+    '@vitest/expect': ^5.1.2
+    vitest: ^5.1.2
