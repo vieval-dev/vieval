@@ -20,6 +20,8 @@ Vitest-style evaluation framework for agents, models, and task pipelines.
 
 ## Quick Start
 
+Use Node.js 22.12+ on the 22.x line, 24.x, or 26 and later. The optional viewer requires at least 22.22 on the 22.x line.
+
 ### Step 1. Create a config
 
 ```ts

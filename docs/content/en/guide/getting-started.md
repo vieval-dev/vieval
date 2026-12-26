@@ -14,6 +14,8 @@ This first evaluation is deterministic and runs entirely in your local Node.js p
 
 ## Install Vieval
 
+Use Node.js 22.12+ on the 22.x line, 24.x, or 26 and later. The optional viewer requires at least 22.22 on the 22.x line.
+
 ::: code-group
 
 ```sh [pnpm]

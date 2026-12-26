@@ -14,7 +14,7 @@ function caseOf(caseId: string, state: CaseNode['state'], errorMessage?: string)
 describe('errorGroupsPanel', () => {
   /**
    * @example
-   * expect(screen.getByTestId('error-group')).toHaveTextContent('2APICallError…')
+   * expect(screen.getByTestId('error-group')).toMatchTextContent('2APICallError…')
    */
   it('lists cases without a result by error and links an example case', async () => {
     const screen = await render(ErrorGroupsPanel, {
@@ -24,22 +24,22 @@ describe('errorGroupsPanel', () => {
       },
     })
 
-    await expect.element(screen.getByTestId('error-groups')).toHaveTextContent('2 cases left out of the score')
-    await expect.element(screen.getByTestId('error-group')).toHaveTextContent('APICallError')
+    await expect.element(screen.getByTestId('error-groups')).toMatchTextContent('2 cases left out of the score')
+    await expect.element(screen.getByTestId('error-group')).toMatchTextContent('APICallError')
     await expect.element(screen.getByRole('link', { name: 'e.g. a' })).toHaveAttribute('href', '#/case/task/a')
   })
 
   /**
    * @example
-   * expect(screen.getByTestId('error-groups')).toHaveTextContent('1 个用例未计入分数')
+   * expect(screen.getByTestId('error-groups')).toMatchTextContent('1 个用例未计入分数')
    */
   it('describes the groups in the viewer\'s language, keeping the error as reported', async () => {
     i18n.global.locale.value = 'zh-Hans'
     const screen = await render(ErrorGroupsPanel, { props: { caseHref: () => '#', tasks: [{ cases: [caseOf('a', 'errored', 'Remote sent 429 response')] }] } })
 
-    await expect.element(screen.getByTestId('error-groups')).toHaveTextContent('没有结果')
-    await expect.element(screen.getByTestId('error-groups')).toHaveTextContent('1 个用例未计入分数，按错误分组')
-    await expect.element(screen.getByTestId('error-group')).toHaveTextContent('Remote sent 429 response')
+    await expect.element(screen.getByTestId('error-groups')).toMatchTextContent('没有结果')
+    await expect.element(screen.getByTestId('error-groups')).toMatchTextContent('1 个用例未计入分数，按错误分组')
+    await expect.element(screen.getByTestId('error-group')).toMatchTextContent('Remote sent 429 response')
     await expect.element(screen.getByRole('link', { name: '例如 a' })).toBeVisible()
   })
 

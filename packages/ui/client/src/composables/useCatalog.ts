@@ -1,4 +1,5 @@
 import type { UseQueryReturn } from '@pinia/colada'
+import type { ComputedRef } from 'vue'
 
 import type { CaseCounts, RunListItem } from '../../../src/shared/contract'
 import type { MatrixAxes } from '../labels'
@@ -14,17 +15,17 @@ import { headlineValue } from '../scores'
 /** Every run below the viewer's report roots, with the hierarchy and labels derived from it. */
 export interface Catalog {
   /** What the runs can be compared by; each list holds only comparisons of two or more things. */
-  comparisons: Readonly<{ value: Comparable }>
+  comparisons: ComputedRef<Comparable>
   /** Matrix axes of all runs of an experiment (or a project when `experiment` is omitted). */
   matrixOf: (scope: Scope) => MatrixAxes
   /** The `GET /api/runs` query (key {@link RUNS_KEY}); views pass its state to `StateView`. */
   query: UseQueryReturn<RunListItem[]>
   /** Runs, newest first. */
-  runs: Readonly<{ value: RunListItem[] }>
+  runs: ComputedRef<RunListItem[]>
   /** Runs inside a scope, newest first. */
   runsIn: (scope: Scope) => RunListItem[]
   /** Workspaces with their projects and experiments, ordered by their newest run. */
-  workspaces: Readonly<{ value: WorkspaceEntry[] }>
+  workspaces: ComputedRef<WorkspaceEntry[]>
 }
 
 /** What the runs of the catalog can be compared by, each list holding only comparisons of two or more things. */

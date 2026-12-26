@@ -43,12 +43,12 @@ describe('progressChart', () => {
   // "→ <finish>" instead of the finish marker.
   /**
    * @example
-   * expect(screen.getByTestId('progress-finish-beyond')).toHaveTextContent('→')
+   * expect(screen.getByTestId('progress-finish-beyond')).toMatchTextContent('→')
    */
   it('cuts the time axis at twice the elapsed time when the finish lies further out', async () => {
     // 1 h in, 3 h to go: the finish (4 h) is beyond 2 × 1 h.
     const far = await render(ProgressChart, { props: { elapsedMs: 3_600_000, finishAt: '2026-10-12T13:00:00.000Z', live: true, progress } })
-    await expect.element(far.getByTestId('progress-finish-beyond')).toHaveTextContent('→')
+    await expect.element(far.getByTestId('progress-finish-beyond')).toMatchTextContent('→')
     await expect.element(far.getByText('2h 00m')).toBeInTheDocument()
     far.unmount()
 

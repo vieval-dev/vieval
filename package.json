@@ -43,7 +43,6 @@
     "oxc-minify": "catalog:",
     "oxlint": "catalog:",
     "publint": "catalog:",
-    "rollup": "catalog:",
     "simple-git-hooks": "catalog:",
     "taze": "catalog:",
     "tinyexec": "catalog:",

@@ -38,10 +38,10 @@ describe('inferencePanel', () => {
     const screen = await render(InferencePanel, { props: { events: [...call(1, agent, { input_tokens: 100, output_tokens: 10 }), ...call(3, judge, { input_tokens: 50, output_tokens: 5 })] } })
     await expect.element(screen.getByTestId('inference-calls')).toHaveTextContent('2')
     await expect.element(screen.getByTestId('inference-total')).toHaveTextContent('165')
-    await expect.element(screen.getByTestId('inference-models-total')).toHaveTextContent('165')
-    await expect.element(screen.getByTestId('inference-models')).toHaveTextContent('gpt-6.1-sol')
-    await expect.element(screen.getByTestId('inference-models')).toHaveTextContent('judge-1')
-    await expect.element(screen.getByTestId('inference-call-table')).toHaveTextContent('judge-1')
+    await expect.element(screen.getByTestId('inference-models-total')).toMatchTextContent('165')
+    await expect.element(screen.getByTestId('inference-models')).toMatchTextContent('gpt-6.1-sol')
+    await expect.element(screen.getByTestId('inference-models')).toMatchTextContent('judge-1')
+    await expect.element(screen.getByTestId('inference-call-table')).toMatchTextContent('judge-1')
   })
   /**
    * @example

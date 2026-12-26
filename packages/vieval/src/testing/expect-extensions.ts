@@ -225,14 +225,11 @@ function toKeywordArray(keywords: readonly string[] | string): readonly string[]
   return keywords
 }
 
-/* eslint-disable unused-imports/no-unused-vars */
+// Vitest 5 bundles its own matchers separately from the standalone CLI expect.
 declare module '@vitest/expect' {
-  interface Assertion<T = any> extends VievalCustomMatchers {}
-  interface Matchers<T = any> extends VievalCustomMatchers {}
+  interface Matchers extends VievalCustomMatchers {}
 }
 
 declare module 'vitest' {
-  interface Assertion extends VievalCustomMatchers {}
-  interface Matchers<T = any> extends VievalCustomMatchers {}
+  interface Matchers extends VievalCustomMatchers {}
 }
-/* eslint-enable unused-imports/no-unused-vars */

@@ -30,7 +30,7 @@ describe('crumbSwitcher', () => {
     // `repeat-3` only occurs in the id of the third experiment; its label says "repeat 1–3".
     await page.getByTestId('switch-search').fill('repeat-3')
     await expect.poll(() => page.getByTestId('switch-option').all()).toHaveLength(1)
-    await expect.element(page.getByTestId('switch-option')).toHaveTextContent('model gpt-5.5 · repeat 1–3')
+    await expect.element(page.getByTestId('switch-option')).toMatchTextContent('model gpt-5.5 · repeat 1–3')
 
     await userEvent.keyboard('{ArrowDown}{Enter}')
     expect(screen.emitted('select')?.[0]?.[0]).toMatchObject({ id: 'matrix-run-model-gpt-5.5-repeat-1--run-model-gpt-5.5-repeat-3' })

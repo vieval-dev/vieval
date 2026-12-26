@@ -26,7 +26,7 @@ describe('headlineScore', () => {
     await expect.element(screen.getByTestId('headline-value')).toHaveTextContent('87.5%')
     await expect.element(screen.getByTestId('headline-label')).toHaveTextContent('Pass')
     await expect.element(screen.getByTestId('headline-completion')).toHaveTextContent('completed 96.8% (4 errored)')
-    await expect.element(screen.getByTestId('headline-unscored')).toHaveTextContent('2 unscored')
+    await expect.element(screen.getByTestId('headline-unscored')).toMatchTextContent('2 unscored')
     await expect.element(screen.getByTestId('headline-unscored')).toHaveAttribute('title', '2 grader failed')
   })
 
@@ -62,7 +62,7 @@ describe('headlineScore', () => {
 
   /**
    * @example
-   * expect(screen.getByTestId('headline-tasks')).toHaveTextContent('osworld [en]')
+   * expect(screen.getByTestId('headline-tasks')).toMatchTextContent('osworld [en]')
    */
   it('lists each task\'s primary score under the completion rate when the tasks name different primary scores', async () => {
     const screen = await render(HeadlineScore, {
@@ -78,8 +78,8 @@ describe('headlineScore', () => {
 
     await expect.element(screen.getByTestId('headline-value')).toHaveTextContent('96.8%')
     await expect.element(screen.getByTestId('headline-label')).toHaveTextContent('completed')
-    await expect.element(screen.getByTestId('headline-tasks')).toHaveTextContent(/tts \[en\]\s*Pass\s*87\.5%/)
-    await expect.element(screen.getByTestId('headline-tasks')).toHaveTextContent(/osworld \[en\]\s*Success\s*40\.0%/)
+    await expect.element(screen.getByTestId('headline-tasks')).toMatchTextContent(/tts \[en\]\s*Pass\s*87\.5%/)
+    await expect.element(screen.getByTestId('headline-tasks')).toMatchTextContent(/osworld \[en\]\s*Success\s*40\.0%/)
   })
 
   /**
@@ -93,7 +93,7 @@ describe('headlineScore', () => {
 
     await expect.element(screen.getByTestId('headline-label')).toHaveTextContent('通过')
     await expect.element(screen.getByTestId('headline-completion')).toHaveTextContent('执行成功率 96.8% （4 个出错）')
-    await expect.element(screen.getByTestId('headline-unscored')).toHaveTextContent('2 个未打分')
+    await expect.element(screen.getByTestId('headline-unscored')).toMatchTextContent('2 个未打分')
     await expect.element(screen.getByTestId('headline-unscored')).toHaveAttribute('title', '2 个评分失败')
   })
 })
