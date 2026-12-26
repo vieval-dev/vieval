@@ -1,7 +1,17 @@
 catalogMode: prefer
 minimumReleaseAge: 0
 minimumReleaseAgeExcludePrune: true
+
 trustPolicy: no-downgrade
+trustPolicyExclude:
+  # NOTICE:
+  # histoire@1.0.0-beta.7 transitively resolves chokidar@4.0.3 and markdown-it@14.4.0, which
+  # trigger pnpm's no-downgrade trust check because other releases of those packages carry
+  # provenance/staged-publish trust evidence.
+  # Removal condition: when histoire updates these deps to releases with matching trust evidence.
+  - chokidar@4.0.3
+  - markdown-it@14.4.0
+
 shellEmulator: true
 
 packages:
@@ -24,10 +34,12 @@ overrides:
 
 allowBuilds:
   esbuild: true
+  msw: false
   simple-git-hooks: true
   vue-demi: true
 
 ignoredBuiltDependencies:
+  - msw
   - simple-git-hooks # [workaround] postinstall script bundled in simple-git-hooks fails to execute with `enableGlobalVirtualStore: true`. Using local postinstall script to run `npx simple-git-hooks` instead.
 
 onlyBuiltDependencies:
@@ -41,6 +53,7 @@ catalog:
   '@fontsource-variable/quicksand': ^6.0.0
   '@fontsource/maple-mono': ^6.0.0
   '@henrygd/queue': ^1.2.1
+  '@histoire/plugin-vue': 1.0.0-beta.7
   '@iconify-json/mingcute': ^1.2.10
   '@iconify-json/simple-icons': ^1.2.107
   '@moeru/eslint-config': 0.1.0-beta.20
@@ -77,6 +90,7 @@ catalog:
   eslint-plugin-oxlint: ^1.99.0
   fast-string-width: ^3.0.2
   h3: ^2.1.2
+  histoire: 1.0.0-beta.7
   meow: ^14.1.0
   nano-staged: ^1.0.2
   nitro: 3.0.26122300

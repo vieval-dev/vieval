@@ -30,8 +30,10 @@
     "./**/*.ts"
   ],
   "exclude": [
+    ".histoire",
     "client",
     "dist",
-    "node_modules"
+    "node_modules",
+    "stories"
   ]
 }
