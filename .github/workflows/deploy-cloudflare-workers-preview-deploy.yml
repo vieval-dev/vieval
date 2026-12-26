@@ -121,9 +121,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build docs
+      - name: Build docs & Histoire UI
         id: build
-        run: pnpm -F @vieval/docs build
+        run: |
+          pnpm -F @vieval/docs build
+          pnpm -F @vieval/ui run story:build
+          rm -rf ./docs/.vitepress/dist/ui
+          mv ./packages/ui/.histoire/dist ./docs/.vitepress/dist/ui
         continue-on-error: true
 
       - name: Find Comment

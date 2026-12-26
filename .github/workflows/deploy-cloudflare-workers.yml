@@ -53,6 +53,13 @@ jobs:
 
       - run: pnpm -F @vieval/docs build
 
+      - run: pnpm -F @vieval/ui run story:build
+
+      - name: Mount Histoire UI under /ui
+        run: |
+          rm -rf ./docs/.vitepress/dist/ui
+          mv ./packages/ui/.histoire/dist ./docs/.vitepress/dist/ui
+
       - uses: cloudflare/wrangler-action@v3.14.1
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

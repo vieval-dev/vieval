@@ -55,6 +55,8 @@ bundle/
 
 # Vite
 dist
+# Histoire
+**/.histoire/
 # Nuxt
 .nuxt
 # vite-plugin-inspect

@@ -1,11 +1,21 @@
 import type { Preset } from 'unocss'
 
+import process from 'node:process'
+
 import { join } from 'node:path'
 
 import { presetChromatic } from '@proj-airi/unocss-preset-chromatic'
 import { defineConfig, presetIcons, presetWind4, transformerVariantGroup } from 'unocss'
 
 import { DEFAULT_HUE } from './client/src/theme'
+
+function safelistPrimaryShadesForHistoire(): string[] {
+  if (!process.env.HISTOIRE)
+    return []
+  const shades = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
+  const opacities = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+  return shades.flatMap(shade => opacities.map(opacity => `bg-primary-${shade}/${opacity}`))
+}
 
 /**
  * Styles of the viewer UI.
@@ -19,7 +29,14 @@ export default defineConfig({
     // NOTICE: also scan the sources from disk, so `virtual:uno.css` is complete even before a component module is
     // transformed (Vitest browser mode imports the stylesheet in its setup file, before the components).
     // The glob is anchored to this file: Vitest may run from the repository root.
-    filesystem: [join(import.meta.dirname, 'client', 'src', '**', '*.{vue,ts}')],
+    filesystem: [
+      join(import.meta.dirname, 'client', 'src', '**', '*.{vue,ts}'),
+      join(import.meta.dirname, 'stories', '**', '*.{vue,ts}'),
+    ],
+    pipeline: {
+      // NOTICE: keep UnoCSS from scanning Histoire's generated build/cache artifacts under `.histoire/`.
+      exclude: [/\/\.histoire\//],
+    },
   },
   presets: [
     presetWind4({
@@ -46,6 +63,7 @@ export default defineConfig({
       scale: 1.1,
     }),
   ],
+  safelist: safelistPrimaryShadesForHistoire(),
   shortcuts: {
     'badge': 'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium leading-none whitespace-nowrap',
     // Ghost buttons: no border or fill until hovered, so toolbars read as text and icons, not as boxes.

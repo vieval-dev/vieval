@@ -218,9 +218,12 @@ See [API.md § Security](./API.md#security) for the status codes.
 
 ```sh
 pnpm -F @vieval/ui build        # tsdown (server) + vite build (web UI into dist/client/)
-pnpm -F @vieval/ui typecheck    # tsc (server) + vue-tsc (web UI)
+pnpm -F @vieval/ui typecheck    # tsc (server) + vue-tsc (web UI + Histoire stories)
 pnpm -F @vieval/ui test:run     # server tests (Node) + component tests (Vitest browser mode, Chromium)
 pnpm -F @vieval/ui dev:client   # Vite dev server for the UI; proxies /api to VIEVAL_VIEWER_API (default http://127.0.0.1:51204)
+pnpm -F @vieval/ui story:dev    # Histoire component workbench (also `pnpm dev:ui`)
+pnpm -F @vieval/ui story:build  # Build static Histoire workbench for `/ui/` (also `pnpm build:ui`)
+pnpm -F @vieval/ui story:preview # Preview built Histoire workbench at `/ui/` (also `pnpm preview:ui`)
 ```
 
 Component tests need the Playwright Chromium (`pnpm exec playwright install chromium` once).
