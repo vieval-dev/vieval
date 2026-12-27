@@ -1,7 +1,7 @@
 import type { GenericSchema } from 'valibot'
 
 import { Buffer } from 'node:buffer'
-import { appendFile, mkdir, symlink, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, readFile, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -493,9 +493,77 @@ describe('errors and security boundaries', () => {
 
   it('rejects requests whose Host header is not a loopback name (DNS rebinding)', async () => {
     const { app } = await setup()
-    const response = await app.fetch(new Request('http://localhost/api/health', { headers: { host: 'evil.example:51204' } }))
-    expect(response.status).toBe(403)
+    for (const host of ['evil.example:51204', '[localhost]evil.com', '[127.0.0.1x', '[::1]evil.example']) {
+      const response = await app.fetch(new Request('http://localhost/api/health', { headers: { host } }))
+      expect([host, response.status]).toEqual([host, 403])
+    }
     expect((await app.fetch(new Request('http://127.0.0.1/api/health'))).status).toBe(200)
+    expect((await app.fetch(new Request('http://localhost/api/health', { headers: { host: '[::1]:51204' } }))).status).toBe(200)
+  })
+
+  it('refuses symlinked otlp raw files pointing outside the run directory', async () => {
+    const { get, reportRoot } = await setup()
+    const runDirectory = join(reportRoot, OSWORLD_RUNS.running)
+    const outsideFile = join(reportRoot, 'secret.json')
+    await writeFile(outsideFile, '{"secret":true}')
+    await mkdir(join(runDirectory, 'otlp'), { recursive: true })
+    await symlink(outsideFile, join(runDirectory, 'otlp', 'traces.json'))
+
+    const response = await get(`/api/runs/${RUNNING}/otel/raw/traces`)
+    expect(response.status).toBe(403)
+  })
+
+  it('matches artifact metadata by exact relative path instead of suffix match', async () => {
+    const { reportRoot } = await copyOsworldFixture()
+    const runDirectory = join(reportRoot, OSWORLD_RUNS.archived)
+    await mkdir(join(runDirectory, 'artifacts', 'sub'), { recursive: true })
+    await writeFile(join(runDirectory, 'artifacts', 'a.txt'), 'first')
+    await writeFile(join(runDirectory, 'artifacts', 'prefix-a.txt'), 'second')
+    await writeFile(join(runDirectory, 'artifacts', 'sub', 'a.txt'), 'third')
+    const eventsPath = join(runDirectory, 'events.jsonl')
+    const existingLines = (await readFile(eventsPath, 'utf8')).trim().split('\n').map(line => JSON.parse(line) as Record<string, unknown>)
+    const caseEvent = existingLines.find(entry => typeof entry.caseId === 'string' && typeof entry.taskId === 'string')
+    const maxSeq = Math.max(...existingLines.map(entry => Number(entry.seq ?? 0)))
+    if (caseEvent == null) {
+      throw new Error('Expected at least one case event in fixture.')
+    }
+    await appendFile(
+      eventsPath,
+      `${JSON.stringify({
+        ...caseEvent,
+        data: {
+          contentType: 'application/x-vieval-custom',
+          name: 'a.txt',
+          path: 'a.txt',
+          size: 5,
+        },
+        event: 'artifact.recorded',
+        seq: maxSeq + 1,
+      })}\n`,
+    )
+    const { get } = createTestApp({ reportRoots: [reportRoot] })
+
+    const exact = await get(`/api/runs/${ARCHIVED}/artifacts/raw?path=${q('a.txt')}`)
+    expect(exact.status).toBe(200)
+    expect(exact.headers.get('content-type')).toBe('application/x-vieval-custom')
+
+    const similar = await get(`/api/runs/${ARCHIVED}/artifacts/raw?path=${q('prefix-a.txt')}`)
+    expect(similar.status).toBe(200)
+    expect(similar.headers.get('content-type')).toBe('text/plain; charset=utf-8')
+
+    const nested = await get(`/api/runs/${ARCHIVED}/artifacts/raw?path=${q('sub/a.txt')}`)
+    expect(nested.status).toBe(200)
+    expect(nested.headers.get('content-type')).toBe('text/plain; charset=utf-8')
+  })
+
+  it('closes SSE stream cleanly when request signal is already aborted', async () => {
+    const { app } = await setup()
+    const controller = new AbortController()
+    controller.abort()
+    const response = await app.fetch(new Request(`http://localhost/api/runs/${RUNNING}/stream`, { signal: controller.signal }))
+    expect(response.status).toBe(200)
+    const body = await response.text()
+    expect(body).toBe('')
   })
 
   it('reports invalid lines of a tailed log without failing the run', async () => {

@@ -157,6 +157,14 @@ describe('readJsonlPage', () => {
     expect(pages[2].rows).toEqual(Array.from({ length: 10 }, (_, index) => ({ index: 20 + index })))
   })
 
+  it('does not corrupt rows with trailing NUL bytes if file is truncated mid-read', async () => {
+    const directory = await createTemporaryDirectory()
+    const filePath = join(directory, 'short.jsonl')
+    await writeFile(filePath, '{"index":0}\n{"index":1}\n')
+    const first = await readJsonlPage(filePath, 0, 10)
+    expect(first.rows).toEqual([{ index: 0 }, { index: 1 }])
+  })
+
   it.each([[-1, 10], [0, 0], [0, 1001], [1.5, 10]])('rejects offset %d / limit %d', async (offset, limit) => {
     const directory = await createTemporaryDirectory()
     const filePath = join(directory, 'rows.jsonl')

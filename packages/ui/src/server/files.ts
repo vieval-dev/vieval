@@ -446,8 +446,15 @@ export async function readJsonlPage(filePath: string, offset: number, limit: num
     const handle = await open(filePath, 'r')
     try {
       const buffer = Buffer.alloc(to - from)
-      await handle.read(buffer, 0, buffer.length, from)
-      for (const line of buffer.toString('utf-8').split('\n')) {
+      let totalRead = 0
+      while (totalRead < buffer.length) {
+        const { bytesRead } = await handle.read(buffer, totalRead, buffer.length - totalRead, from + totalRead)
+        if (bytesRead === 0) {
+          break
+        }
+        totalRead += bytesRead
+      }
+      for (const line of buffer.subarray(0, totalRead).toString('utf-8').split('\n')) {
         if (line.trim().length === 0) {
           continue
         }

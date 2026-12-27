@@ -110,7 +110,7 @@ export function createTestApp(options: { clientDirectory?: string, now?: () => n
   const evidenceRoots = options.vievalDirectory == null ? [] : [options.vievalDirectory]
   const logDirectories = options.vievalDirectory == null ? [] : [join(options.vievalDirectory, 'logs')]
   const evidence = createEvidenceService({ evidenceRoots, logDirectories })
-  const app = createViewerApp({ allowedHosts: ['localhost', '127.0.0.1'], clientDirectory: options.clientDirectory, evidence, mode: 'static', now: options.now, store })
+  const app = createViewerApp({ allowedHosts: ['localhost', '127.0.0.1', '::1'], clientDirectory: options.clientDirectory, evidence, mode: 'static', now: options.now, store })
   return {
     app,
     async get(path: string, init?: RequestInit) {

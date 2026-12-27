@@ -5,7 +5,8 @@ import type { EvidenceService } from './evidence'
 import type { RunHandle, RunStore } from './store'
 
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { realpath } from 'node:fs/promises'
+import { join, relative, sep } from 'node:path'
 
 import { errorMessageFrom } from '@moeru/std'
 import { getQuery, getRouterParam, H3 } from 'h3'
@@ -244,15 +245,17 @@ export function createViewerApp(options: CreateViewerAppOptions): H3 {
 
   app.get('/api/runs/:runKey/artifacts/raw', async (event) => {
     const handle = await runFrom(event)
-    const filePath = await resolveInsideRoot(artifactsRootOf(handle), String(getQuery(event).path ?? ''))
-    const artifact = [...handle.reducer().cases.values()].flatMap(reduced => reduced.artifacts).find(candidate => filePath.endsWith(candidate.path))
+    const artifactsRoot = artifactsRootOf(handle)
+    const filePath = await resolveInsideRoot(artifactsRoot, String(getQuery(event).path ?? ''))
+    const artifact = await findArtifactByFilePath(handle, artifactsRoot, filePath)
     return serveFile(event.req, filePath, { contentType: artifact?.contentType, download: getQuery(event).download === '1' })
   })
 
   app.get('/api/runs/:runKey/artifacts/preview', async (event) => {
     const handle = await runFrom(event)
-    const filePath = await resolveInsideRoot(artifactsRootOf(handle), String(getQuery(event).path ?? ''))
-    const artifact = [...handle.reducer().cases.values()].flatMap(reduced => reduced.artifacts).find(candidate => filePath.endsWith(candidate.path))
+    const artifactsRoot = artifactsRootOf(handle)
+    const filePath = await resolveInsideRoot(artifactsRoot, String(getQuery(event).path ?? ''))
+    const artifact = await findArtifactByFilePath(handle, artifactsRoot, filePath)
     return previews.preview(filePath, artifact?.contentType ?? contentTypeFromName(filePath))
   })
 
@@ -331,9 +334,15 @@ export function createViewerApp(options: CreateViewerAppOptions): H3 {
     if (handle.reportDirectory == null) {
       throw new ViewerError(404, 'Run has no report directory.')
     }
-    const filePath = join(handle.reportDirectory, 'otlp', `${signal}.json`)
-    if (!existsSync(filePath)) {
-      throw new ViewerError(404, `otlp/${signal}.json is written when the run ends.`)
+    let filePath: string
+    try {
+      filePath = await resolveInsideRoot(handle.reportDirectory, `otlp/${signal}.json`)
+    }
+    catch (error) {
+      if (error instanceof ViewerError && error.status === 404) {
+        throw new ViewerError(404, `otlp/${signal}.json is written when the run ends.`)
+      }
+      throw error
     }
     return serveFile(event.req, filePath, { contentType: 'application/json' })
   })
@@ -434,6 +443,14 @@ function assertSupported(handle: RunHandle): void {
   }
 }
 
+async function findArtifactByFilePath(handle: RunHandle, artifactsRoot: string, filePath: string) {
+  const realRoot = await realpath(artifactsRoot)
+  const relativePath = relative(realRoot, filePath).split(sep).join('/')
+  return [...handle.reducer().cases.values()]
+    .flatMap(reduced => reduced.artifacts)
+    .find(candidate => candidate.path.replace(/\\/g, '/').replace(/^\.\//, '') === relativePath)
+}
+
 function getOrCreate<K, V>(map: Map<K, V>, key: K, create: () => V): V {
   let value = map.get(key)
   if (value === undefined) {
@@ -447,10 +464,15 @@ function hostnameOf(header: null | string): string | undefined {
   if (header == null || header.length === 0) {
     return undefined
   }
-  if (header.startsWith('[')) {
-    return header.slice(1, header.indexOf(']'))
+  const trimmed = header.trim()
+  if (trimmed.length === 0) {
+    return undefined
   }
-  return header.split(':')[0].toLowerCase()
+  if (trimmed.startsWith('[')) {
+    const match = /^\[([^\]]+)\](?::\d+)?$/.exec(trimmed)
+    return match == null ? trimmed.toLowerCase() : match[1].toLowerCase()
+  }
+  return trimmed.split(':')[0].toLowerCase()
 }
 
 function intParam(value: string | undefined, name: string, fallback: number, min: number, max = Number.MAX_SAFE_INTEGER): number {
@@ -499,13 +521,27 @@ function streamRun(request: Request, handle: RunHandle, after: number, now: () =
       cleanup()
     },
     start(controller) {
+      if (request.signal?.aborted === true) {
+        try {
+          controller.close()
+        }
+        catch {}
+        return
+      }
       let closed = false
       let lastSent = after
       let progressTimer: ReturnType<typeof setTimeout> | undefined
       let lastProgressAt = 0
       const send = (text: string) => {
-        if (!closed) {
+        if (closed) {
+          return
+        }
+        try {
           controller.enqueue(encoder.encode(text))
+        }
+        catch {
+          closed = true
+          cleanup()
         }
       }
       const sendEnvelope = (envelope: RunEvent) => {
@@ -521,7 +557,7 @@ function streamRun(request: Request, handle: RunHandle, after: number, now: () =
         send(`event: progress\ndata: ${JSON.stringify(buildProgress(handle, now()))}\n\n`)
       }
       const scheduleProgress = () => {
-        if (progressTimer != null) {
+        if (closed || progressTimer != null) {
           return
         }
         const wait = Math.max(0, SSE_PROGRESS_THROTTLE_MS - (Date.now() - lastProgressAt))
@@ -537,6 +573,7 @@ function streamRun(request: Request, handle: RunHandle, after: number, now: () =
         }
         sendProgress()
         send(`event: end\ndata: ${JSON.stringify({ seq: handle.reducer().seq(), state: handle.state(now()) })}\n\n`)
+        closed = true
         cleanup()
         try {
           controller.close()

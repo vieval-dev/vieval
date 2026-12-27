@@ -1,6 +1,6 @@
-import { mkdtemp, readFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { isAbsolute, join, relative, resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -77,5 +77,43 @@ describe('filesystem cache runtime', () => {
     await fixtureEntry.writeJson({ score: 1 })
     const fixture = await fixtureEntry.loadAsExpectFixture<{ score: number }>()
     expect(fixture).toEqual({ score: 1 })
+  })
+
+  it('prevents dot-segment and extension path traversal outside the cache root', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'vieval-cache-'))
+    const cache = createFilesystemTaskCacheRuntime({
+      cacheRootDirectory: root,
+      projectName: '..',
+      workspaceId: '..',
+    })
+
+    const entry = cache.namespace('..').file({
+      ext: '../../escaped',
+      key: ['..', '.', 'target'],
+    })
+
+    const rel = relative(resolve(root), resolve(entry.path))
+    expect(rel).not.toBe('')
+    expect(rel.startsWith('..')).toBe(false)
+    expect(isAbsolute(rel)).toBe(false)
+    expect(normalizeCacheFilePathSegments({ ext: '..', key: ['..', '.'] })).toEqual(['default', 'default'])
+  })
+
+  it('cleans up temporary files when atomic rename fails', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'vieval-cache-'))
+    const cache = createFilesystemTaskCacheRuntime({
+      cacheRootDirectory: root,
+      projectName: 'project-d',
+      workspaceId: 'workspace-d',
+    })
+
+    const entry = cache.namespace('raw').file({
+      key: ['conflict-target'],
+    })
+    await mkdir(entry.path, { recursive: true })
+
+    await expect(entry.writeText('hello')).rejects.toThrow()
+    const siblings = await readdir(join(root, 'workspace-d', 'project-d', 'raw'))
+    expect(siblings.filter(name => name.includes('.tmp-'))).toEqual([])
   })
 })
