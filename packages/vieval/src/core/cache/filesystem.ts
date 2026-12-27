@@ -4,7 +4,7 @@ import process from 'node:process'
 
 import { Buffer } from 'node:buffer'
 import { createReadStream, createWriteStream } from 'node:fs'
-import { access, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
 /**
@@ -136,8 +136,14 @@ function createCacheNamespace(baseDirectory: string, namespace: string): CacheNa
 }
 
 function normalizeExtension(extension: string | undefined, mediaType: string | undefined): string | undefined {
-  if (extension != null && extension.length > 0) {
-    return extension.startsWith('.') ? extension.slice(1) : extension
+  if (extension != null) {
+    const trimmed = extension.trim().replace(/^\.+/, '')
+    if (trimmed.length > 0) {
+      const sanitized = trimmed.replace(/[^\w.-]+/g, '-')
+      if (sanitized !== '.' && sanitized !== '..') {
+        return sanitized
+      }
+    }
   }
 
   if (mediaType == null || mediaType.length === 0) {
@@ -165,13 +171,24 @@ function sanitizePathSegment(value: string): string {
     return 'default'
   }
 
-  return normalized.replace(/[^\w.-]+/g, '-')
+  const sanitized = normalized.replace(/[^\w.-]+/g, '-')
+  if (sanitized === '.' || sanitized === '..') {
+    return 'default'
+  }
+
+  return sanitized
 }
 
 async function writeAtomically(path: string, content: Buffer | string): Promise<void> {
   const directory = dirname(path)
   const temporaryPath = `${path}.tmp-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
   await mkdir(directory, { recursive: true })
-  await writeFile(temporaryPath, content)
-  await rename(temporaryPath, path)
+  try {
+    await writeFile(temporaryPath, content)
+    await rename(temporaryPath, path)
+  }
+  catch (error) {
+    await rm(temporaryPath, { force: true }).catch(() => undefined)
+    throw error
+  }
 }
