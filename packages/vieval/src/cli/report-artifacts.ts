@@ -2,6 +2,7 @@ import type { HeadlineResult } from '../core/scoring'
 import type { RunEventEnvelope, ScoreDefinedData } from '../events'
 import type { CliProjectSummary, CliRunOutput } from './run'
 
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -212,8 +213,13 @@ export async function resolveRunSummaryPaths(reportPath: string): Promise<string
   return discovered.sort((left, right) => left.localeCompare(right))
 }
 
+const MAX_IDENTITY_SEGMENT_LENGTH = 120
+const IDENTITY_HASH_LENGTH = 16
+
 /**
  * Normalizes one identity id (workspace, experiment, attempt) into a safe report path segment.
+ * Long ids (such as multi-axis matrix experiment ids) are deterministically capped with a
+ * SHA-256 suffix so directory creation stays below filesystem NAME_MAX limits.
  *
  * Before:
  * - " attempt 2026/10/19 ", "", "matrix:model=a"
@@ -227,7 +233,15 @@ export function sanitizeIdentitySegment(value: string): string {
     return 'default'
   }
 
-  return normalized.replace(/[^\w.-]+/g, '-')
+  const sanitized = normalized.replace(/[^\w.-]+/g, '-')
+  if (sanitized.length <= MAX_IDENTITY_SEGMENT_LENGTH) {
+    return sanitized
+  }
+
+  const hash = createHash('sha256').update(sanitized).digest('hex').slice(0, IDENTITY_HASH_LENGTH)
+  const prefixLength = MAX_IDENTITY_SEGMENT_LENGTH - IDENTITY_HASH_LENGTH - 1
+  const prefix = sanitized.slice(0, prefixLength).replace(/-+$/, '')
+  return prefix.length > 0 ? `${prefix}-${hash}` : hash
 }
 
 /**
